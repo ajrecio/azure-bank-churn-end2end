@@ -150,7 +150,4 @@ This project is designed as a **professional portfolio piece**, not as a standal
 
 ## 👥 Contributors
 
-- Antonio Jiménez – Data Engineering & Architecture  
-- Other contributors (see CONTRIBUTORS.md)
-
-
+See [CONTRIBUTORS.md](CONTRIBUTORS.md) for detailed roles and responsibilities.
