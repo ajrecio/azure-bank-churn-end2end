@@ -1,117 +1,135 @@
-# azure-bank-churn-end2end
+# Azure Bank Churn – End-to-End Data Platform
 
-Proyecto **end-to-end de datos en Azure** para el análisis y priorización del abandono de clientes (churn) en el sector bancario.
+End-to-end **Azure data project** focused on analyzing and prioritizing customer churn in the banking sector.
 
-El foco no está en un modelo aislado ni en un dashboard, sino en **diseñar una plataforma de datos reproducible, auditable y alineada con negocio**, separando claramente **ingeniería de datos, analítica y machine learning**.
-
----
-
-## 🧠 Problema de negocio
-
-En banca, el churn implica:
-- pérdida directa de ingresos,
-- aumento del coste de captación,
-- mala asignación de recursos comerciales.
-
-Este proyecto responde a preguntas clave:
-- ¿Qué segmentos concentran mayor abandono?
-- ¿Dónde se pierde más saldo?
-- ¿Cómo priorizar segmentos y clientes por **riesgo e impacto**?
+The goal is not a standalone model or a single dashboard, but the design of a **reproducible, auditable and business-aligned data platform**, with a clear separation between **data engineering, analytics and machine learning**.
 
 ---
 
-## 🏗️ Arquitectura general
+## 🧠 Business Problem
 
-Arquitectura **híbrida y realista**, diseñada para evitar fugas de información y retrabajo:
+In banking, customer churn leads to:
+- direct revenue loss,
+- increased customer acquisition costs,
+- inefficient allocation of commercial resources.
 
-### Pipeline A – Data Science & ML (local)
-- Preparación del dataset para modelado
-- Entrenamiento y validación de modelos de churn
-- Generación de probabilidades de abandono
-- Exportación de artefactos (modelo + scoring)
+This project addresses key business questions:
+- Which segments concentrate the highest churn?
+- Where is the highest balance being lost?
+- How can segments and customers be prioritized by **risk and economic impact**?
 
-### Pipeline B – Plataforma Big Data (Azure)
-- Azure Data Lake Gen2 (RAW / CURATED / ANALYTICS)
-- Azure Data Factory (orquestación)
+---
+
+## 🏗️ Architecture Overview
+
+A **hybrid and realistic architecture**, designed to avoid data leakage, artificial dependencies and rework.
+
+### Pipeline A – Data Science & ML (Local)
+- Dataset preparation for modeling
+- Training and validation of churn models
+- Generation of churn probabilities
+- Export of artifacts (model and scoring results)
+
+### Pipeline B – Big Data Platform (Azure)
+- Azure Data Lake Gen2 (RAW / CURATED / ANALYTICS layers)
+- Azure Data Factory (orchestration)
 - Azure SQL Database (Data Warehouse)
-- Power BI (explotación y reporting)
+- Power BI (analytics and reporting)
 
-El ML **no entrena en cloud**: solo se integra el *scoring* final.  
-Esto evita leakage, dependencias artificiales y pipelines irreales.
-
----
-
-## 🧱 Data Engineering (lo importante del proyecto)
-
-Este proyecto **no usa** enfoques frágiles tipo `TRUNCATE + LOAD`.
-
-Se implementan patrones profesionales:
-
-- Ingesta **incremental e idempotente**
-- Registro de ficheros cargados (file registry)
-- Watermarks por pipeline
-- Stored Procedures para lógica crítica
-- Separación clara de responsabilidades:
-  - ADF orquesta
-  - SQL ejecuta la lógica
-
-### Capas de datos
-- **RAW**: datos originales versionados
-- **STAGING**: aterrizaje con trazabilidad
-- **CURATED**: limpieza y deduplicación incremental
-- **DW**: modelo estrella
-- **KPI layer**: métricas de negocio calculadas en SQL
+Machine Learning **is not trained in the cloud**: only the final scoring results are integrated.  
+This avoids leakage, unrealistic pipelines and unnecessary coupling between ML and ETL.
 
 ---
 
-## ⭐ Modelo de datos
+## 🧱 Data Engineering (Core of the Project)
 
-Se construye un **esquema estrella** con grano cerrado:
+This project **does not rely on fragile approaches** such as `TRUNCATE + LOAD`.
+
+Instead, it implements production-grade patterns:
+
+- **Incremental and idempotent ingestion**
+- File-level ingestion registry
+- Pipeline-level watermarks
+- Stored Procedures for critical logic
+- Clear separation of responsibilities:
+  - Azure Data Factory orchestrates
+  - SQL executes business and data logic
+
+### Data Layers
+- **RAW**: versioned original data
+- **STAGING**: landed data with full traceability
+- **CURATED**: cleaned and incrementally deduplicated data
+- **DW**: star schema data warehouse
+- **KPI layer**: business metrics computed in SQL
+
+---
+
+## ⭐ Data Model
+
+A **star schema** with a closed grain is implemented:
 
 - **fact_customer_churn_snapshot**
-  - 1 fila por cliente
-- Dimensiones:
-  - geografía
-  - actividad
-  - número de productos
-  - cliente
+  - 1 row per customer
+- Dimensions:
+  - geography
+  - activity
+  - number of products
+  - customer
   - etc.
 
-El modelo está pensado para:
-- consultas eficientes,
-- KPIs coherentes,
-- Power BI sin lógica de negocio en DAX.
+The model is designed for:
+- efficient queries,
+- consistent KPIs,
+- Power BI usage without embedding business logic in DAX.
 
 ---
 
-## 📊 KPIs y analítica
+## 📊 KPIs & Analytics
 
-Entre otros indicadores:
+Key indicators include:
 
-- Churn global
-- Churn por país, edad, actividad y nº de productos
-- Saldo en riesgo (proxy)
-- **Driver Matrix** para priorizar segmentos por:
+- Global churn rate
+- Churn by country, age, activity and number of products
+- Balance at risk (proxy metric)
+- **Driver Matrix** to prioritize segments by:
   - churn rate
-  - impacto económico
-  - tamaño del segmento
+  - economic impact
+  - segment size
 
-Todos los KPIs se calculan **en SQL**, no en Power BI.
+All KPIs are computed **in SQL**, not in Power BI.
 
 ---
 
-## 🧰 Stack tecnológico
+## 🗂️ Dataset
+
+The raw dataset used in this project comes from **Kaggle**:
+
+- Source: Bank Customer Churn Dataset
+- Format: CSV
+- Size: ~10,000 rows
+- Domain: Retail banking customers
+
+Raw data is **not included in this repository** due to licensing considerations and data engineering best practices.
+
+In a real production scenario, raw data is ingested and stored in **Azure Data Lake Gen2 (RAW layer)** as part of the ingestion pipeline.  
+This repository focuses on **infrastructure, data modeling, SQL logic and analytics artifacts**, not on raw data storage.
+
+(Optional) A small synthetic or sample dataset can be used locally to understand the schema without redistributing the original data.
+
+---
+
+## 🧰 Tech Stack
 
 - Azure Data Lake Storage Gen2
 - Azure Data Factory
 - Azure SQL Database
 - Power BI
 - SQL (Stored Procedures)
-- Python (Pipeline A – ML)
+- Python (Pipeline A – Machine Learning)
 
 ---
 
-## 📁 Estructura del repositorio
+## 📁 Repository Structure
 
 - arm_template/ -> ARM templates de Azure Data Factory
 - sql/ -> Esquemas, tablas y stored procedures
@@ -119,20 +137,20 @@ Todos los KPIs se calculan **en SQL**, no en Power BI.
 
 ---
 
-## 🎯 Qué demuestra este proyecto
+## 🎯 What This Project Demonstrates
 
-- Diseño de arquitectura de datos end-to-end
-- Ingeniería de pipelines robustos y reproducibles
-- Separación clara entre ETL, analítica y ML
-- Enfoque orientado a negocio, no solo a métricas técnicas
+- End-to-end data architecture design
+- Robust and reproducible data pipelines
+- Clear separation between ETL, analytics and ML
+- Strong business-oriented data thinking
 
-Este proyecto está pensado como **portfolio profesional**, no como ejercicio académico aislado.
+This project is designed as a **professional portfolio piece**, not as a standalone academic exercise.
 
 ---
 
 ## 👥 Contributors
 
 - Antonio Jiménez – Data Engineering & Architecture  
-- Otros colaboradores (ver CONTRIBUTORS.md)
+- Other contributors (see CONTRIBUTORS.md)
 
 
