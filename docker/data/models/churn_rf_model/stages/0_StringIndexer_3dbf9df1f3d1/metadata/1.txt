@@ -1,0 +1,1 @@
+{"class":"org.apache.spark.ml.feature.StringIndexerModel","timestamp":1769163321345,"sparkVersion":"4.1.0","uid":"StringIndexer_3dbf9df1f3d1","paramMap":{"handleInvalid":"keep","inputCol":"Geography","outputCol":"GeoIndex"},"defaultParamMap":{"handleInvalid":"error","outputCol":"StringIndexer_3dbf9df1f3d1__output","stringOrderType":"frequencyDesc"}}
